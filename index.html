@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>烟火小卖部 · 跨市场 IAA 暖光橱窗三消</title>
+  <title>烟火小卖部 · 3D 潮玩食玩整理</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-region="cn">
   <div class="desktop-backdrop"></div>
 
-  <!-- Main Mobile 9:16 Game Viewport -->
+  <!-- Main Mobile 9:16 High-CTR Game Viewport -->
   <div class="app-shell" id="appShell">
     <div class="bg-layer" id="bgLayer"></div>
     <div class="bg-vignette"></div>
 
-    <!-- Top Navigation & Resource HUD -->
+    <!-- Top Candy-Gloss Resource HUD -->
     <header class="top-hud">
       <div class="hud-left">
-        <button class="icon-pill" id="btnInspector" title="IAA 商业化看板 & 市场切换">
+        <button class="gloss-pill iaa-pill" id="btnInspector" title="IAA 商业化看板 & 市场切换">
           <span class="region-flag" id="hudFlag">🇨🇳</span>
           <span class="pill-mini">IAA</span>
         </button>
@@ -40,67 +40,107 @@
           <span class="gold-coin-dot" aria-hidden="true">★</span>
           <span class="coin-val" id="coinVal">120</span>
         </div>
-        <button class="icon-btn" id="btnAudio" title="音乐与音效">🔊</button>
+        <button class="gloss-circle" id="btnAudio" title="音乐与音效">🔊</button>
       </div>
     </header>
 
-    <!-- Sub-HUD: Social Proof / Event Strip + VIP Orders + Combo Fever Gauge -->
-    <section class="sub-hud">
-      <div class="social-strip" id="socialStrip">
-        🔥 今日 98,420 人挑战 · 第 1 关通过率 86%
+    <!-- Alive 3D Mascot Shopkeeper + VIP Orders + Combo Fever Stage Header -->
+    <section class="mascot-stage">
+      <div class="mascot-avatar-wrap" id="mascotWrap">
+        <div class="mascot-ring"></div>
+        <img class="mascot-img" id="mascotImg" src="assets/mascots/cn.png" alt="Shopkeeper" />
+        <span class="mascot-tag" id="mascotName">福猫掌柜</span>
       </div>
-      <div class="orders-combo-row">
-        <div class="vip-box">
-          <span class="vip-title" id="vipTitle">今日热单</span>
-          <div class="vip-slots" id="vipSlots"></div>
+
+      <div class="mascot-right">
+        <div class="speech-bubble" id="mascotBubble">
+          <span class="bubble-text" id="socialStrip">🔥 今日 128,640 人正在玩 · 第 1 关通过率 89%</span>
         </div>
-        <div class="combo-box" id="comboBox">
-          <div class="combo-header">
-            <span class="combo-label" id="comboLabel">COMBO</span>
-            <span class="combo-count" id="comboCount">×0</span>
+
+        <div class="orders-combo-row">
+          <div class="vip-box">
+            <span class="vip-title" id="vipTitle">热单</span>
+            <div class="vip-slots" id="vipSlots"></div>
           </div>
-          <div class="combo-bar">
-            <div class="combo-bar-fill" id="comboBarFill"></div>
+          <div class="combo-box" id="comboBox">
+            <div class="combo-header">
+              <span class="combo-label" id="comboLabel">COMBO</span>
+              <span class="combo-count" id="comboCount">×0</span>
+            </div>
+            <div class="combo-bar">
+              <div class="combo-bar-fill" id="comboBarFill"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Main Interactive Shelf Canvas -->
+    <!-- Main Interactive 3D Showcase Shelf Canvas -->
     <main class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas"></canvas>
       <div class="tutorial-banner hidden" id="tutorialBanner"></div>
     </main>
 
-    <!-- Bottom Boosters & Meta Bar -->
+    <!-- Bottom Royal-Match Candy-Gloss 3D Booster Dock -->
     <footer class="bottom-dock">
       <div class="booster-row">
-        <button class="booster-btn" data-booster="magnet" id="btnMagnet">
+        <button class="booster-btn b-pink" data-booster="magnet" id="btnMagnet">
           <span class="b-badge" id="badgeMagnet">2</span>
-          <span class="b-emoji">🧲</span>
+          <span class="b-svg" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <path d="M9 7v11a9 9 0 0 0 18 0V7h-5.5v11a3.5 3.5 0 0 1-7 0V7H9z" fill="#FF3D68" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="8.5" y="5" width="6.5" height="5.5" rx="2" fill="#E8F4FF" stroke="#FFFFFF" stroke-width="1.5"/>
+              <rect x="21" y="5" width="6.5" height="5.5" rx="2" fill="#E8F4FF" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M18 29l2-3.5M14 28l-1.5-3M22 28l1.5-3" stroke="#FFE96B" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
           <span class="b-name" id="nameMagnet">一键凑消</span>
         </button>
-        <button class="booster-btn" data-booster="shuffle" id="btnShuffle">
+
+        <button class="booster-btn b-blue" data-booster="shuffle" id="btnShuffle">
           <span class="b-badge" id="badgeShuffle">2</span>
-          <span class="b-emoji">🌀</span>
+          <span class="b-svg" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <path d="M7 13c4 0 6 10 12 10h8" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M7 23c4 0 6-10 12-10h8" fill="none" stroke="#FFE873" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M24 9l5 4-5 4M24 19l5 4-5 4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
           <span class="b-name" id="nameShuffle">旋风重排</span>
         </button>
-        <button class="booster-btn" data-booster="freeze" id="btnFreeze">
+
+        <button class="booster-btn b-cyan" data-booster="freeze" id="btnFreeze">
           <span class="b-badge" id="badgeFreeze">1</span>
-          <span class="b-emoji">❄️</span>
+          <span class="b-svg" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <g stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round">
+                <line x1="18" y1="5" x2="18" y2="31"/>
+                <line x1="6.7" y1="11.5" x2="29.3" y2="24.5"/>
+                <line x1="29.3" y1="11.5" x2="6.7" y2="24.5"/>
+                <path d="M14.5 8.5L18 12l3.5-3.5M14.5 27.5L18 24l3.5 3.5" fill="none"/>
+              </g>
+              <circle cx="18" cy="18" r="3.2" fill="#B8F7FF" stroke="#FFFFFF" stroke-width="1.6"/>
+            </svg>
+          </span>
           <span class="b-name" id="nameFreeze">冻结时间</span>
         </button>
-        <button class="booster-btn" data-booster="undo" id="btnUndo">
+
+        <button class="booster-btn b-amber" data-booster="undo" id="btnUndo">
           <span class="b-badge" id="badgeUndo">2</span>
-          <span class="b-emoji">↩️</span>
+          <span class="b-svg" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <path d="M13 13H22a7 7 0 1 1 0 14H15" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M15 8l-6 5 6 5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
           <span class="b-name" id="nameUndo">撤回一步</span>
         </button>
       </div>
 
       <div class="meta-row">
-        <button class="meta-pill" id="btnWheel">🎰 <span id="lblWheel">转盘</span><i class="red-dot" id="wheelDot"></i></button>
+        <button class="meta-pill" id="btnWheel">🎡 <span id="lblWheel">转盘</span><i class="red-dot" id="wheelDot"></i></button>
         <button class="meta-pill" id="btnGallery">📖 <span id="lblGallery">图鉴</span></button>
-        <button class="meta-pill" id="btnShop">🏠 <span id="lblShop">装扮</span></button>
+        <button class="meta-pill" id="btnShop">✨ <span id="lblShop">装扮</span></button>
         <div class="region-quick" id="regionQuick">
           <button class="rq-btn active" data-reg="cn">🇨🇳</button>
           <button class="rq-btn" data-reg="jp">🇯🇵</button>
@@ -108,22 +148,26 @@
         </div>
       </div>
 
-      <!-- Realistic IAA Native Banner Slot -->
+      <!-- Clean Bright Native IAA Banner Slot -->
       <div class="ad-banner-bar" id="adBannerBar">
         <span class="ad-tag">AD</span>
-        <span class="ad-banner-copy" id="adBannerCopy">微信小游戏优选 · 超解压单手随时玩</span>
+        <span class="ad-banner-copy" id="adBannerCopy">爆款解压小游戏 · 单手随时爽玩不停</span>
         <button class="ad-noads-btn hidden" id="btnNoAdsQuick">No Ads $4.99</button>
       </div>
     </footer>
 
-    <!-- ==================== OVERLAYS & MODALS ==================== -->
+    <!-- ==================== OVERLAYS & HERO SPLASH ==================== -->
 
-    <!-- 1. Title Splash Screen -->
-    <div class="overlay active" id="overlayStart">
+    <!-- 1. App-Store Hero Splash Screen (Sunburst + 3D Mascot + Glossy CTA!) -->
+    <div class="overlay active splash-overlay" id="overlayStart">
+      <div class="sunburst-bg"></div>
       <div class="start-card">
-        <div class="market-pill" id="startMarketTag">微信/抖音 IAA 畅玩版</div>
+        <div class="hero-mascot-wrap">
+          <img class="hero-mascot-img" id="heroMascotImg" src="assets/mascots/cn.png" alt="Hero Mascot" />
+        </div>
+        <div class="market-pill" id="startMarketTag">🔥 微信/抖音 IAA 爆款版</div>
         <h1 class="start-title" id="startTitle">烟火小卖部</h1>
-        <p class="start-sub" id="startSub">暖光橱窗 · 万物整理师</p>
+        <p class="start-sub" id="startSub">超解压 3D 盲盒食玩整理</p>
 
         <div class="start-showcase" id="startShowcase"></div>
 
@@ -145,23 +189,24 @@
           </button>
         </div>
 
-        <button class="btn-primary big-pulse" id="btnStartGame">开始营业</button>
-        <p class="start-foot">单手拖放/点击 · 凑齐三件消除 · 全链路 IAA 变现架构</p>
+        <button class="btn-play-hero big-pulse" id="btnStartGame">马上开玩！</button>
+        <p class="start-foot">3D 潮玩质感 · 单手爽滑三消 · 全链路 IAA 商业化架构</p>
       </div>
     </div>
 
-    <!-- 2. Victory Modal (with 2x Rewarded Video Hook) -->
+    <!-- 2. Victory Modal -->
     <div class="overlay" id="overlayWin">
+      <div class="sunburst-bg"></div>
       <div class="modal-card win-card">
         <div class="stars-row">⭐⭐⭐</div>
-        <h2 class="modal-title" id="winTitle">大吉大利 · 整理通关！</h2>
-        <p class="modal-sub" id="winSub">橱窗焕然一新，顾客好评如潮</p>
+        <h2 class="modal-title" id="winTitle">爆爽通关！大吉大利</h2>
+        <p class="modal-sub" id="winSub">橱窗闪闪发光，顾客抢着好评！</p>
         <div class="reward-box">
-          <div class="reward-big">🪙 <span id="winCoinsNum">+120</span></div>
+          <div class="reward-big"><span class="gold-coin-dot lg">★</span> <span id="winCoinsNum">+120</span></div>
           <div class="reward-stats" id="winStatsText">最高连击 ×4 · 剩余时间 01:12</div>
         </div>
         <button class="btn-ad big-pulse" id="btnWinDouble">
-          <span class="tv-icon">📺</span>
+          <span class="tv-icon">▶</span>
           <span id="winDoubleLabel">看视频领双倍</span>
           <strong id="winDoubleCoins">+240</strong>
         </button>
@@ -172,15 +217,15 @@
     <!-- 3. Failure / Revive Monetization Modal -->
     <div class="overlay" id="overlayFail">
       <div class="modal-card fail-card">
-        <div class="fail-emoji">⏳</div>
-        <h2 class="modal-title" id="failTitle">营业时间到啦！</h2>
-        <p class="modal-sub" id="failSub">别放弃！复活立即恢复状态并自动清空一组</p>
+        <div class="fail-emoji">⏰</div>
+        <h2 class="modal-title" id="failTitle">就差一点点就过了！</h2>
+        <p class="modal-sub" id="failSub">立即复活 +60 秒并自动吸走一组同类！</p>
         <button class="btn-ad big-pulse" id="btnFailReviveAd">
-          <span class="tv-icon">📺</span>
-          <span id="failReviveAdLabel">看视频免费复活 (+60秒 & 自动消一组)</span>
+          <span class="tv-icon">▶</span>
+          <span id="failReviveAdLabel">免费复活 (+60秒 & 自动消一组)</span>
         </button>
         <button class="btn-gold" id="btnFailReviveCoin">
-          🪙 <span id="failReviveCoinLabel">消耗 100 金币复活</span>
+          <span class="gold-coin-dot">★</span> <span id="failReviveCoinLabel">消耗 100 金币复活</span>
         </button>
         <button class="btn-ghost" id="btnFailRetry">重新挑战本关</button>
       </div>
@@ -204,7 +249,7 @@
     <div class="overlay" id="overlayGallery">
       <div class="modal-card gallery-card">
         <button class="modal-close" data-close="overlayGallery">✕</button>
-        <h2 class="modal-title" id="galleryTitle">市井百宝图鉴</h2>
+        <h2 class="modal-title" id="galleryTitle">潮玩百宝图鉴</h2>
         <div class="gallery-grid" id="galleryGrid"></div>
       </div>
     </div>
@@ -213,7 +258,7 @@
     <div class="overlay" id="overlayShop">
       <div class="modal-card shop-card">
         <button class="modal-close" data-close="overlayShop">✕</button>
-        <h2 class="modal-title" id="shopTitle">小卖部装扮</h2>
+        <h2 class="modal-title" id="shopTitle">网红橱窗装扮</h2>
         <div class="shop-list" id="shopList"></div>
       </div>
     </div>
@@ -248,7 +293,7 @@
         <h2 class="modal-title">📊 IAA 商业化与多区发版看板</h2>
 
         <div class="insp-section">
-          <div class="insp-label">实时切换发行区域包装（美术 + 文案 + eCPM）</div>
+          <div class="insp-label">实时切换发行区域包装（3D 美术 + 看板角色 + eCPM）</div>
           <div class="insp-reg-row" id="inspRegRow">
             <button class="insp-chip active" data-reg="cn">🇨🇳 中国版</button>
             <button class="insp-chip" data-reg="jp">🇯🇵 日本版</button>
@@ -280,7 +325,7 @@
         </div>
 
         <div class="insp-section">
-          <div class="insp-label">快速跳转关卡（体验锯齿难度曲线与卡点）</div>
+          <div class="insp-label">快速跳转关卡（体验锯齿难度曲线与付费卡点）</div>
           <div class="level-jump-row" id="levelJumpRow">
             <button class="lvl-chip" data-lvl="1">L1 新手</button>
             <button class="lvl-chip" data-lvl="2">L2 锁柜</button>
@@ -291,7 +336,7 @@
         </div>
 
         <div class="insp-section">
-          <button class="btn-secondary small" id="btnResetProgress">重置本地存档与测试金币 (+500🪙)</button>
+          <button class="btn-secondary small" id="btnResetProgress">补充测试金币与道具 (+500金币)</button>
         </div>
       </div>
     </div>

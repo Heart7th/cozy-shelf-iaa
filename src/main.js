@@ -131,8 +131,14 @@ class App {
     // Load region icons & background into Canvas renderer
     await this.renderer.loadRegionAssets(regionId, reg);
 
-    // Update all localized labels
+    // Clear previous region's transient quip so switching language updates speech bubble immediately
+    this._mascotQuipUntil = 0;
+
+    // Update all localized labels + 3D Mascot Shopkeeper!
     document.getElementById('hudFlag').textContent = reg.flag;
+    document.getElementById('mascotImg').src = reg.mascot;
+    document.getElementById('heroMascotImg').src = reg.mascot;
+    document.getElementById('mascotName').textContent = reg.mascotName;
     document.getElementById('startMarketTag').textContent = reg.marketTag;
     document.getElementById('startTitle').textContent = reg.gameTitle;
     document.getElementById('startSub').textContent = reg.gameSubtitle;
@@ -343,7 +349,6 @@ class App {
     const reg = REGIONS[this.save.region];
     // Level badge
     document.getElementById('levelBadge').textContent = `${reg.ui.levelPrefix}${st.config.level}${reg.ui.levelSuffix}`;
-    document.getElementById('socialStrip').textContent = reg.ui.socialProof(st.config.level);
 
     // Timer
     const sec = Math.ceil(st.timeLeft);
@@ -355,6 +360,30 @@ class App {
     document.getElementById('timerIcon').textContent = isFrozen ? '❄️' : '⏱';
     timerPill.classList.toggle('frozen', isFrozen);
     timerPill.classList.toggle('danger', !isFrozen && sec <= 15);
+
+    // Mascot live mood & reactive quips!
+    const mascotWrap = document.getElementById('mascotWrap');
+    const isUrgent = !isFrozen && sec <= 15 && st.status === 'playing';
+    mascotWrap.classList.toggle('fever', st.feverActive);
+    mascotWrap.classList.toggle('urgent', isUrgent);
+    if (st.matchedTriplets > (this._lastMatchedTriplets || 0)) {
+      mascotWrap.classList.remove('happy');
+      void mascotWrap.offsetWidth;
+      mascotWrap.classList.add('happy');
+      const pool = st.feverActive ? reg.mascotLines.fever : reg.mascotLines.match;
+      this._mascotQuip = pool[st.matchedTriplets % pool.length];
+      this._mascotQuipUntil = Date.now() + 2600;
+    }
+    this._lastMatchedTriplets = st.matchedTriplets;
+
+    const socialEl = document.getElementById('socialStrip');
+    if (isUrgent) {
+      socialEl.textContent = reg.mascotLines.urgent[0];
+    } else if (this._mascotQuipUntil && Date.now() < this._mascotQuipUntil) {
+      socialEl.textContent = this._mascotQuip;
+    } else {
+      socialEl.textContent = reg.ui.socialProof(st.config.level);
+    }
 
     // Progress bar
     const pct = st.totalTriplets > 0 ? Math.min(100, (st.matchedTriplets / st.totalTriplets) * 100) : 0;

@@ -1,17 +1,14 @@
 /**
- * High-DPI Miniature Diorama Shelf Renderer (Canvas 2D)
+ * High-CTR Candy-Gloss 3D Boutique Showcase Renderer (Canvas 2D)
  *
- * Visual Craftsmanship Highlights:
- *  - Crisp 2x/DPR rendering with regional illustrated boutique background
- *  - Hand-crafted wooden display cabinet with bevel highlights, wood-grain sheen,
- *    recessed interior shadow & warm LED shelf strip lighting
- *  - Multi-layer depth: dimmed back-row silhouette preview peeking behind front items
- *  - Grounded contact shadows underneath every miniature item
- *  - Velvet ribbon + golden padlock overlay for locked shelves (with live countdown badge)
- *  - Wrapped mystery silhouette "?" glow for hidden items
- *  - Smooth drag lift shadow, velocity-driven tilt, and magnetic golden slot highlight
- *  - Animated pulsing tutorial hand on Level 1
- *  - Visible unlocked boutique decorations (lanterns, lucky cat, sakura/plum/herbs, gold trim)
+ * Major Visual Upgrade (v2):
+ *  - Bright, sunny Pop-Mart / Luxury Patisserie display showcase (cream-ivory interior,
+ *    candy-colored sculpted frame, striped boutique awning canopy along top!)
+ *  - Bright frosted acrylic shelf ledges & crisp glass reflection streaks
+ *  - Clean, airy tiered 2.5D back-row preview (cool-pastel frosted lift, zero murky darkness)
+ *  - Periodic gleaming 4-point star sparkle glints dancing across 3D items
+ *  - Vibrant glossy satin lock ribbons + golden padlock
+ *  - Radiant rotating Fever sunburst glow behind the showcase!
  */
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -31,9 +28,8 @@ export class ShelfRenderer {
     this.ctx = canvas.getContext('2d');
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.width = 430;
-    this.height = 640;
+    this.height = 600;
 
-    // Preloaded regional image caches
     this.bgImages = {};
     this.itemImages = { cn: [], jp: [], us: [] };
     this.silhouetteCache = new Map();
@@ -63,7 +59,7 @@ export class ShelfRenderer {
 
   resize(cssWidth, cssHeight) {
     this.width = Math.max(300, cssWidth);
-    this.height = Math.max(360, cssHeight);
+    this.height = Math.max(320, cssHeight);
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
@@ -71,41 +67,38 @@ export class ShelfRenderer {
     this.canvas.style.height = `${this.height}px`;
   }
 
-  /**
-   * Compute exact pixel geometry of cabinet, compartments, and 3 slots per compartment.
-   */
   computeLayout(cols, rows) {
-    const padX = Math.max(12, this.width * 0.038);
+    const padX = Math.max(11, this.width * 0.032);
     const cabW = this.width - padX * 2;
-    const availH = this.height - 22;
+    const awningH = 18;
+    const availH = this.height - awningH - 14;
 
     const gapX = cols === 2 ? 12 : 8;
-    const gapY = rows === 2 ? 16 : 12;
-    const framePad = 12;
+    const gapY = rows === 2 ? 14 : 10;
+    const framePad = 11;
 
     const innerW = cabW - framePad * 2;
     const compW = (innerW - gapX * (cols - 1)) / cols;
-    // Ideal compartment aspect ratio so 3 chunky items stand proudly with back-row peek!
-    const idealCompH = Math.min(compW * 0.92, (availH - framePad * 2 - gapY * (rows - 1)) / rows);
-    const compH = Math.max(88, Math.min(138, idealCompH));
+    const idealCompH = Math.min(compW * 0.96, (availH - framePad * 2 - gapY * (rows - 1)) / rows);
+    const compH = Math.max(84, Math.min(134, idealCompH));
 
     const cabH = framePad * 2 + rows * compH + (rows - 1) * gapY;
     const cabX = padX;
-    const cabY = Math.max(8, (this.height - cabH) * 0.5);
+    const cabY = Math.max(awningH + 4, (this.height - cabH + awningH * 0.4) * 0.5);
 
     const compartments = [];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const x = cabX + framePad + c * (compW + gapX);
         const y = cabY + framePad + r * (compH + gapY);
-        const slotW = (compW - 8) / 3;
+        const slotW = (compW - 6) / 3;
         const slots = [0, 1, 2].map((s) => ({
           slotIndex: s,
-          cx: x + 4 + slotW * (s + 0.5),
+          cx: x + 3 + slotW * (s + 0.5),
           cy: y + compH * 0.58,
-          backCy: y + compH * 0.44,
+          backCy: y + compH * 0.40,
           w: slotW,
-          h: compH * 0.78,
+          h: compH * 0.8,
         }));
         compartments.push({
           index: r * cols + c,
@@ -118,14 +111,11 @@ export class ShelfRenderer {
       }
     }
 
-    const itemSize = Math.min(compW / 2.75, compH * 0.72);
-    this.layout = { cabX, cabY, cabW, cabH, framePad, compartments, itemSize };
+    const itemSize = Math.min(compW / 2.6, compH * 0.75);
+    this.layout = { cabX, cabY, cabW, cabH, awningH, framePad, compartments, itemSize };
     return this.layout;
   }
 
-  /**
-   * Generate a dark mystery silhouette cached canvas for any item image.
-   */
   _getSilhouette(regionId, typeId, img) {
     const key = `${regionId}_${typeId}`;
     if (this.silhouetteCache.has(key)) return this.silhouetteCache.get(key);
@@ -136,7 +126,7 @@ export class ShelfRenderer {
     const octx = off.getContext('2d');
     octx.drawImage(img, 0, 0, 128, 128);
     octx.globalCompositeOperation = 'source-in';
-    octx.fillStyle = '#2B1B2E';
+    octx.fillStyle = '#5C4478';
     octx.fillRect(0, 0, 128, 128);
     this.silhouetteCache.set(key, off);
     return off;
@@ -153,6 +143,7 @@ export class ShelfRenderer {
       isSelected = false,
       isDragging = false,
       time = 0,
+      uid = 0,
     } = options;
 
     const img = this.itemImages[regionCfg.id]?.[typeId];
@@ -162,28 +153,29 @@ export class ShelfRenderer {
     ctx.translate(cx, cy);
     if (rotation) ctx.rotate(rotation);
 
-    const floatY = isSelected ? -6 + Math.sin(time * 8) * 3 : 0;
+    const floatY = isSelected ? -7 + Math.sin(time * 9) * 3.5 : 0;
     ctx.translate(0, floatY);
     ctx.scale(scaleX, scaleY);
 
-    // Contact shadow on shelf (or floating drop shadow when lifted)
+    // Soft studio contact shadow on bright shelf
     if (!isBackRow) {
       ctx.save();
-      ctx.fillStyle = isDragging ? 'rgba(20, 8, 2, 0.28)' : 'rgba(20, 8, 2, 0.42)';
+      ctx.fillStyle = isDragging ? 'rgba(90, 48, 25, 0.22)' : 'rgba(110, 62, 32, 0.26)';
       ctx.beginPath();
-      const sy = isDragging ? size * 0.46 : size * 0.36;
-      const rx = isDragging ? size * 0.36 : size * 0.33;
-      const ry = isDragging ? size * 0.12 : size * 0.1;
+      const sy = isDragging ? size * 0.46 : size * 0.35;
+      const rx = isDragging ? size * 0.34 : size * 0.32;
+      const ry = isDragging ? size * 0.11 : size * 0.095;
       ctx.ellipse(0, sy, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // Selected golden halo behind item
+    // Selected bright sunlit halo
     if (isSelected) {
-      const glow = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.62);
-      glow.addColorStop(0, 'rgba(255, 240, 150, 0.85)');
-      glow.addColorStop(1, 'rgba(255, 200, 60, 0)');
+      const glow = ctx.createRadialGradient(0, 0, size * 0.08, 0, 0, size * 0.62);
+      glow.addColorStop(0, 'rgba(255, 240, 115, 0.95)');
+      glow.addColorStop(0.65, 'rgba(255, 195, 65, 0.45)');
+      glow.addColorStop(1, 'rgba(255, 195, 65, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(0, 0, size * 0.62, 0, Math.PI * 2);
@@ -197,44 +189,59 @@ export class ShelfRenderer {
       if (sil) {
         ctx.drawImage(sil, -size / 2, -size / 2, size, size);
       } else {
-        ctx.fillStyle = '#2B1B2E';
+        ctx.fillStyle = '#5C4478';
         ctx.beginPath();
         ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Glowing "?" mystery badge
-      ctx.font = `900 ${Math.round(size * 0.42)}px "Nunito", system-ui, sans-serif`;
+      ctx.font = `900 ${Math.round(size * 0.44)}px "Nunito", system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#1C0D21';
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = '#361B54';
       ctx.strokeText('?', 0, 2);
-      ctx.fillStyle = '#FFE37A';
+      ctx.fillStyle = '#FFE866';
       ctx.fillText('?', 0, 2);
     } else if (img) {
       if (isBackRow) {
-        // Depth cue: darkened silhouette tint behind front row
-        ctx.filter = 'brightness(0.45) saturate(0.65)';
+        // Clean airy frosted depth cue (bright & legible, NOT murky black!)
+        ctx.filter = 'brightness(0.76) saturate(0.55) opacity(0.62)';
       }
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       if (isBackRow) {
         ctx.filter = 'none';
+      } else if (!isDragging && uid > 0) {
+        // Periodic studio 4-point sparkle glint on glossy 3D items!
+        const phase = (time * 0.85 + uid * 0.73) % 4.5;
+        if (phase < 0.55) {
+          const glintScale = Math.sin((phase / 0.55) * Math.PI);
+          this._drawSparkleGlint(ctx, -size * 0.18, -size * 0.22, 8.5 * glintScale);
+        }
       }
     } else {
-      // Crisp vector fallback while loading
       ctx.fillStyle = itemMeta.color;
-      ctx.strokeStyle = '#3A2012';
-      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.font = `${Math.round(size * 0.48)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(itemMeta.emoji, 0, 2);
     }
 
+    ctx.restore();
+  }
+
+  _drawSparkleGlint(ctx, x, y, r) {
+    if (r < 0.8) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.24;
+      const a = (Math.PI * i) / 4;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -242,28 +249,30 @@ export class ShelfRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
-
-    // Clear
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Apply micro screen shake
     const shake = vfx.getShakeOffset();
     ctx.translate(shake.x, shake.y);
 
-    // 1. Ambient particles behind cabinet
+    // 1. Rotating Golden Sunburst behind cabinet during Fever Mode!
+    if (vfx.feverBlend > 0.02) {
+      this._drawSunburst(ctx, this.width / 2, this.height * 0.5, this.width * 0.85, time, vfx.feverBlend * 0.28);
+    }
+
+    // 2. Ambient bright particles behind cabinet
     vfx.drawAmbient(ctx);
 
     const layout = this.computeLayout(state.config.cols, state.config.rows);
     const pal = regionCfg.palette;
     const hasGoldTrim = unlockedDecos.some((d) => d.endsWith('_gold') || d.endsWith('_hinoki') || d.endsWith('_oak'));
 
-    // 2. Outer Wooden Display Cabinet Body
+    // 3. Luxury Glossy Boutique Display Cabinet + Scalloped Awning!
     this._drawCabinet(ctx, layout, pal, hasGoldTrim, vfx.feverBlend, time);
 
-    // 3. Unlocked Top Shop Decorations right on the cabinet cornice!
+    // 4. Unlocked Top Shop Decorations
     this._drawDecorations(ctx, layout, regionCfg, unlockedDecos, time);
 
-    // 4. Individual Compartments + Back-row + Front-row Items
+    // 5. Bright Compartments + Tiered Back Row + Glossy Front Row
     for (let i = 0; i < state.shelves.length; i++) {
       const shelf = state.shelves[i];
       const box = layout.compartments[i];
@@ -271,10 +280,10 @@ export class ShelfRenderer {
 
       this._drawCompartmentRecess(ctx, box, pal, isHoverTarget, shelf.pulseAnim, vfx.feverBlend);
 
-      // Draw Back-Row Peek Layer (backLayers[0])
+      // Tiered Back-Row Preview
       if (shelf.backLayers.length > 0) {
         const backRow = shelf.backLayers[0];
-        const backSize = layout.itemSize * 0.78;
+        const backSize = layout.itemSize * 0.74;
         for (let s = 0; s < 3; s++) {
           const it = backRow[s];
           if (!it) continue;
@@ -282,13 +291,13 @@ export class ShelfRenderer {
           this.drawItemIcon(ctx, regionCfg, it.typeId, slot.cx, slot.backCy, backSize, {
             isBackRow: true,
             isMystery: it.mystery,
-            alpha: 0.92,
+            alpha: 1,
             time,
           });
         }
       }
 
-      // Draw Empty Slot Hover Glow if dragging or item selected
+      // Magnetic empty slot guide highlight
       if (state.dragging || state.selected) {
         for (let s = 0; s < 3; s++) {
           if (shelf.front[s] === null && shelf.lockedMatches === 0) {
@@ -298,11 +307,11 @@ export class ShelfRenderer {
               state.hoverTarget.shelfIndex === i &&
               state.hoverTarget.slotIndex === s;
             ctx.save();
-            ctx.strokeStyle = isExactHover ? '#FFE77A' : 'rgba(255, 226, 150, 0.34)';
-            ctx.fillStyle = isExactHover ? 'rgba(255, 232, 130, 0.24)' : 'rgba(255, 226, 150, 0.06)';
-            ctx.lineWidth = isExactHover ? 2.5 : 1.5;
-            ctx.setLineDash(isExactHover ? [] : [4, 4]);
-            drawRoundedRect(ctx, slot.cx - slot.w * 0.42, box.y + 8, slot.w * 0.84, box.h - 16, 10);
+            ctx.strokeStyle = isExactHover ? '#FF8F1F' : 'rgba(255, 145, 56, 0.42)';
+            ctx.fillStyle = isExactHover ? 'rgba(255, 224, 96, 0.36)' : 'rgba(255, 212, 120, 0.12)';
+            ctx.lineWidth = isExactHover ? 2.8 : 1.6;
+            ctx.setLineDash(isExactHover ? [] : [5, 4]);
+            drawRoundedRect(ctx, slot.cx - slot.w * 0.43, box.y + 8, slot.w * 0.86, box.h - 18, 11);
             ctx.fill();
             ctx.stroke();
             ctx.restore();
@@ -310,11 +319,10 @@ export class ShelfRenderer {
         }
       }
 
-      // Draw Front-Row Interactive Items
+      // Front-Row Glossy 3D Items
       for (let s = 0; s < 3; s++) {
         const it = shelf.front[s];
         if (!it) continue;
-        // Skip item currently being dragged
         if (state.dragging && state.dragging.item.uid === it.uid) continue;
 
         const slot = box.slots[s];
@@ -327,51 +335,52 @@ export class ShelfRenderer {
           scaleY: sc,
           isSelected,
           time,
+          uid: it.uid,
         });
       }
 
-      // Layer count pill indicator (subtle brass tag in top-right corner of compartment when >1 layers left)
+      // Bright Candy Layer Badge (+1 / +2)
       const remainingBack = shelf.backLayers.length;
       if (remainingBack > 0 && shelf.lockedMatches === 0) {
         ctx.save();
-        const bx = box.x + box.w - 22;
-        const by = box.y + 6;
-        drawRoundedRect(ctx, bx, by, 18, 15, 6);
-        ctx.fillStyle = 'rgba(28, 12, 4, 0.72)';
+        const bx = box.x + box.w - 24;
+        const by = box.y + 5;
+        drawRoundedRect(ctx, bx, by, 20, 16, 8);
+        ctx.fillStyle = pal.accent;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 215, 130, 0.45)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-        ctx.fillStyle = '#FFE4A3';
-        ctx.font = '800 10px "Nunito", sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 10px "Nunito", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`+${remainingBack}`, bx + 9, by + 8);
+        ctx.fillText(`+${remainingBack}`, bx + 10, by + 8.5);
         ctx.restore();
       }
 
-      // Locked Velvet Ribbon & Golden Padlock Overlay
+      // Glossy Satin Lock Overlay
       if (shelf.lockedMatches > 0) {
         this._drawLockOverlay(ctx, box, pal, shelf.lockedMatches, regionCfg.ui.lockedHint, time);
       }
     }
 
-    // 5. Level 1 Animated Guided Hand Tutorial
+    // 6. Level 1 Animated Guided Hand
     if (state.tutorialHint && !state.dragging) {
       this._drawTutorialHand(ctx, layout, state.tutorialHint, time);
     }
 
-    // 6. Dragged Item floating on top with juicy tilt & shadow
+    // 7. Dragged Item floating on top
     if (state.dragging) {
       const d = state.dragging;
-      this.drawItemIcon(ctx, regionCfg, d.item.typeId, d.x, d.y - 16, layout.itemSize * 1.18, {
+      this.drawItemIcon(ctx, regionCfg, d.item.typeId, d.x, d.y - 18, layout.itemSize * 1.2, {
         isDragging: true,
         rotation: d.tilt || 0,
         time,
       });
     }
 
-    // 7. Foreground VFX (merges, flights, bursts, flying coins, floating callouts, fever/freeze glow)
+    // 8. Foreground VFX
     const drawIconBound = (c, typeId, x, y, sz, isBack, alpha) => {
       this.drawItemIcon(c, regionCfg, typeId, x, y, sz, { isBackRow: isBack, alpha, time });
     };
@@ -380,56 +389,84 @@ export class ShelfRenderer {
     ctx.restore();
   }
 
-  _drawCabinet(ctx, layout, pal, hasGoldTrim, feverBlend, time) {
-    const { cabX, cabY, cabW, cabH } = layout;
-
+  _drawSunburst(ctx, cx, cy, radius, time, alpha) {
     ctx.save();
-    // Deep drop shadow behind cabinet
-    ctx.shadowColor = 'rgba(18, 7, 2, 0.58)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 12;
-
-    // Outer wooden cabinet shell
-    const woodGrad = ctx.createLinearGradient(cabX, cabY, cabX, cabY + cabH);
-    woodGrad.addColorStop(0, pal.woodBevel);
-    woodGrad.addColorStop(0.12, pal.woodFrame);
-    woodGrad.addColorStop(0.88, pal.woodOuter);
-    woodGrad.addColorStop(1, '#2D150A');
-
-    drawRoundedRect(ctx, cabX, cabY, cabW, cabH, 20);
-    ctx.fillStyle = woodGrad;
-    ctx.fill();
-    ctx.restore();
-
-    // Subtle wood grain lines on cabinet frame
-    ctx.save();
-    drawRoundedRect(ctx, cabX, cabY, cabW, cabH, 20);
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(255, 224, 178, 0.06)';
-    ctx.lineWidth = 1.5;
-    for (let y = cabY + 6; y < cabY + cabH; y += 11) {
+    ctx.translate(cx, cy);
+    ctx.rotate(time * 0.35);
+    ctx.globalAlpha = alpha;
+    const rays = 14;
+    const step = (Math.PI * 2) / rays;
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, radius);
+    grad.addColorStop(0, '#FFF8B8');
+    grad.addColorStop(0.55, '#FFD34D');
+    grad.addColorStop(1, 'rgba(255, 211, 77, 0)');
+    ctx.fillStyle = grad;
+    for (let i = 0; i < rays; i++) {
       ctx.beginPath();
-      ctx.moveTo(cabX, y);
-      ctx.bezierCurveTo(cabX + cabW * 0.3, y + 2, cabX + cabW * 0.7, y - 2, cabX + cabW, y);
-      ctx.stroke();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radius, i * step, i * step + step * 0.48);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawCabinet(ctx, layout, pal, hasGoldTrim, feverBlend, time) {
+    const { cabX, cabY, cabW, cabH, awningH } = layout;
+
+    // 1. Cute Striped Boutique Scalloped Awning Canopy along top of showcase!
+    ctx.save();
+    const stripeCount = 10;
+    const sw = (cabW - 18) / stripeCount;
+    const ax = cabX + 9;
+    const ay = cabY - awningH + 5;
+    ctx.shadowColor = 'rgba(60, 22, 10, 0.25)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    for (let i = 0; i < stripeCount; i++) {
+      const sx = ax + i * sw;
+      ctx.fillStyle = i % 2 === 0 ? pal.awningA : pal.awningB;
+      ctx.beginPath();
+      ctx.moveTo(sx, ay);
+      ctx.lineTo(sx + sw + 0.5, ay);
+      ctx.lineTo(sx + sw + 0.5, ay + awningH - 6);
+      ctx.arc(sx + sw / 2, ay + awningH - 6, sw / 2 + 0.3, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.restore();
 
-    // Outer bevel rim (Upgrades to glowing artisan gold when unlocked or in Fever!)
+    // 2. Sculpted Candy-Gloss Outer Showcase Body
     ctx.save();
-    drawRoundedRect(ctx, cabX + 1.5, cabY + 1.5, cabW - 3, cabH - 3, 19);
+    ctx.shadowColor = 'rgba(72, 28, 12, 0.34)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 10;
+
+    const frameGrad = ctx.createLinearGradient(cabX, cabY, cabX, cabY + cabH);
+    frameGrad.addColorStop(0, pal.cabTop);
+    frameGrad.addColorStop(0.55, pal.cabMid);
+    frameGrad.addColorStop(1, pal.cabBot);
+
+    drawRoundedRect(ctx, cabX, cabY, cabW, cabH, 22);
+    ctx.fillStyle = frameGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Glossy top specular edge highlight on outer cabinet
+    ctx.save();
+    drawRoundedRect(ctx, cabX + 3, cabY + 3, cabW - 6, cabH - 6, 20);
     if (feverBlend > 0.1) {
       const pulse = 0.75 + Math.sin(time * 10) * 0.25;
-      ctx.strokeStyle = pal.feverGlow;
-      ctx.lineWidth = 3 + feverBlend * 1.5;
-      ctx.shadowColor = pal.feverGlow;
-      ctx.shadowBlur = 16 * pulse * feverBlend;
+      ctx.strokeStyle = '#FFE866';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#FFD43B';
+      ctx.shadowBlur = 18 * pulse * feverBlend;
     } else if (hasGoldTrim) {
-      ctx.strokeStyle = '#F7C95B';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#FFE066';
+      ctx.lineWidth = 3.5;
     } else {
-      ctx.strokeStyle = 'rgba(255, 225, 180, 0.35)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 2.4;
     }
     ctx.stroke();
     ctx.restore();
@@ -439,143 +476,165 @@ export class ShelfRenderer {
     const { x, y, w, h } = box;
     ctx.save();
 
-    // Recessed interior wall
+    // Bright sunlit cream-ivory display interior!
     const recGrad = ctx.createLinearGradient(x, y, x, y + h);
-    recGrad.addColorStop(0, '#1F0D05');
-    recGrad.addColorStop(0.28, pal.woodInner);
-    recGrad.addColorStop(0.84, pal.woodOuter);
-    recGrad.addColorStop(1, '#261108');
+    recGrad.addColorStop(0, pal.recessTop);
+    recGrad.addColorStop(0.32, pal.recessMid);
+    recGrad.addColorStop(1, pal.recessBot);
 
-    drawRoundedRect(ctx, x, y, w, h, 12);
+    drawRoundedRect(ctx, x, y, w, h, 14);
     ctx.fillStyle = recGrad;
     ctx.fill();
 
-    // Warm recessed under-shelf LED glow bar at the top of each compartment
-    const ledGrad = ctx.createLinearGradient(x, y, x, y + h * 0.45);
-    ledGrad.addColorStop(0, feverBlend > 0.2 ? 'rgba(255, 225, 110, 0.46)' : pal.ledGlow);
-    ledGrad.addColorStop(1, 'rgba(255, 210, 130, 0)');
-    drawRoundedRect(ctx, x + 2, y + 2, w - 4, h * 0.45, 10);
-    ctx.fillStyle = ledGrad;
+    // Subtle soft inner top shadow for crisp 3D depth (light warm tone, never muddy!)
+    const topAO = ctx.createLinearGradient(x, y, x, y + 16);
+    topAO.addColorStop(0, 'rgba(130, 72, 42, 0.16)');
+    topAO.addColorStop(1, 'rgba(130, 72, 42, 0)');
+    drawRoundedRect(ctx, x, y, w, 16, 14);
+    ctx.fillStyle = topAO;
     ctx.fill();
 
-    // Subtle wooden ledge plank at bottom of compartment (gives 2.5D diorama shelf feel!)
-    const plankH = 12;
+    // Frosted diagonal glass highlight reflection across compartment
+    ctx.save();
+    drawRoundedRect(ctx, x, y, w, h, 14);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.08, y);
+    ctx.lineTo(x + w * 0.34, y);
+    ctx.lineTo(x + w * 0.14, y + h * 0.55);
+    ctx.lineTo(x - w * 0.04, y + h * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Tiered glossy shelf plank along bottom of compartment
+    const plankH = 13;
     const plankGrad = ctx.createLinearGradient(x, y + h - plankH, x, y + h);
-    plankGrad.addColorStop(0, pal.woodBevel);
-    plankGrad.addColorStop(0.45, pal.woodFrame);
-    plankGrad.addColorStop(1, '#3B1E0F');
-    drawRoundedRect(ctx, x + 1, y + h - plankH, w - 2, plankH, 4);
+    plankGrad.addColorStop(0, pal.plankTop);
+    plankGrad.addColorStop(0.45, pal.plankMid);
+    plankGrad.addColorStop(1, pal.plankBot);
+    drawRoundedRect(ctx, x + 1, y + h - plankH, w - 2, plankH, 5);
     ctx.fillStyle = plankGrad;
     ctx.fill();
 
-    // Top specular edge of wooden plank
-    ctx.strokeStyle = 'rgba(255, 238, 204, 0.45)';
-    ctx.lineWidth = 1.2;
+    // Bright specular rim on shelf ledge
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(x + 6, y + h - plankH + 1);
-    ctx.lineTo(x + w - 6, y + h - plankH + 1);
+    ctx.moveTo(x + 6, y + h - plankH + 1.2);
+    ctx.lineTo(x + w - 6, y + h - plankH + 1.2);
     ctx.stroke();
 
-    // Hover or match-pulse highlight border
+    // Border highlight
+    drawRoundedRect(ctx, x, y, w, h, 14);
     if (isHover || pulseAnim > 0.01) {
-      drawRoundedRect(ctx, x, y, w, h, 12);
-      ctx.strokeStyle = isHover
-        ? 'rgba(255, 232, 125, 0.9)'
-        : `rgba(255, 238, 150, ${pulseAnim})`;
-      ctx.lineWidth = isHover ? 2.5 : 3;
-      ctx.stroke();
+      ctx.strokeStyle = isHover ? '#FF9829' : `rgba(255, 200, 40, ${pulseAnim})`;
+      ctx.lineWidth = 3;
+    } else if (feverBlend > 0.25) {
+      ctx.strokeStyle = 'rgba(255, 206, 68, 0.85)';
+      ctx.lineWidth = 2;
     } else {
-      drawRoundedRect(ctx, x, y, w, h, 12);
-      ctx.strokeStyle = 'rgba(15, 6, 2, 0.55)';
+      ctx.strokeStyle = 'rgba(180, 118, 72, 0.28)';
       ctx.lineWidth = 1.5;
-      ctx.stroke();
     }
-
+    ctx.stroke();
     ctx.restore();
   }
 
   _drawLockOverlay(ctx, box, pal, remaining, hintFn, time) {
     const { x, y, w, h } = box;
     ctx.save();
-    drawRoundedRect(ctx, x, y, w, h, 12);
-    ctx.fillStyle = 'rgba(20, 10, 6, 0.52)';
+    drawRoundedRect(ctx, x, y, w, h, 14);
+    ctx.fillStyle = 'rgba(255, 244, 232, 0.52)';
     ctx.fill();
 
-    // Crossed velvet ribbons
     ctx.clip();
+    // Bright glossy candy-satin ribbons
     ctx.strokeStyle = pal.ribbonColor;
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 15;
     ctx.beginPath();
-    ctx.moveTo(x - 6, y + h * 0.25);
-    ctx.lineTo(x + w + 6, y + h * 0.75);
-    ctx.moveTo(x + w + 6, y + h * 0.25);
-    ctx.lineTo(x - 6, y + h * 0.75);
+    ctx.moveTo(x - 6, y + h * 0.22);
+    ctx.lineTo(x + w + 6, y + h * 0.78);
+    ctx.moveTo(x + w + 6, y + h * 0.22);
+    ctx.lineTo(x - 6, y + h * 0.78);
     ctx.stroke();
 
-    // Gold stitch trim on ribbon
     ctx.strokeStyle = pal.ribbonGold;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.moveTo(x - 6, y + h * 0.25);
-    ctx.lineTo(x + w + 6, y + h * 0.75);
-    ctx.moveTo(x + w + 6, y + h * 0.25);
-    ctx.lineTo(x - 6, y + h * 0.75);
+    ctx.moveTo(x - 6, y + h * 0.22);
+    ctx.lineTo(x + w + 6, y + h * 0.78);
+    ctx.moveTo(x + w + 6, y + h * 0.22);
+    ctx.lineTo(x - 6, y + h * 0.78);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Golden Lock Emblem in center
+    // Golden Glossy Lock Medallion
     const cx = x + w / 2;
-    const cy = y + h / 2 - 4;
-    const bob = Math.sin(time * 3.5) * 1.5;
+    const cy = y + h / 2 - 6;
+    const bob = Math.sin(time * 3.8) * 1.8;
 
-    ctx.fillStyle = '#3B1E08';
+    const lg = ctx.createLinearGradient(cx, cy - 18, cx, cy + 18);
+    lg.addColorStop(0, '#FFF08A');
+    lg.addColorStop(1, '#F59F00');
+    ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(cx, cy + bob, 19, 0, Math.PI * 2);
+    ctx.arc(cx, cy + bob, 18, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#FFD96B';
+    ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    ctx.font = '18px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🔒', cx, cy + bob + 1);
-
-    // Hint pill underneath (wide enough for CN/JP/EN copy with clean padding)
-    const pillW = Math.min(w - 6, 102);
-    drawRoundedRect(ctx, cx - pillW / 2, y + h - 25, pillW, 19, 9);
-    ctx.fillStyle = 'rgba(38, 16, 6, 0.92)';
+    // Drawn crisp padlock icon (never dull emoji!)
+    ctx.strokeStyle = '#7A3E00';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy + bob - 4, 5, Math.PI, 0);
+    ctx.stroke();
+    drawRoundedRect(ctx, cx - 7, cy + bob - 3, 14, 11, 3);
+    ctx.fillStyle = '#7A3E00';
     ctx.fill();
-    ctx.strokeStyle = '#F7C95B';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = '#FFF4B8';
+    ctx.beginPath();
+    ctx.arc(cx, cy + bob + 2.5, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp bright hint badge
+    const pillW = Math.min(w - 6, 102);
+    drawRoundedRect(ctx, cx - pillW / 2, y + h - 25, pillW, 19, 9.5);
+    ctx.fillStyle = pal.accentDark;
+    ctx.fill();
+    ctx.strokeStyle = '#FFE885';
+    ctx.lineWidth = 1.3;
     ctx.stroke();
 
-    ctx.fillStyle = '#FFF3C4';
-    ctx.font = '800 9.5px "PingFang SC", "Hiragino Sans", "Nunito", sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '900 9.5px "PingFang SC", "Hiragino Sans", "Nunito", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText(hintFn(remaining), cx, y + h - 15);
     ctx.restore();
   }
 
   _drawDecorations(ctx, layout, regionCfg, unlockedDecos, time) {
     if (!unlockedDecos || unlockedDecos.length === 0) return;
-    const { cabX, cabY, cabW } = layout;
-    const sway = Math.sin(time * 2.2) * 3;
+    const { cabX, cabY, cabW, awningH } = layout;
+    const sway = Math.sin(time * 2.4) * 4;
     ctx.save();
     ctx.font = '24px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    // Top left & right charm hangers when unlocked
     const regionDecos = regionCfg.decorations.filter((d) => unlockedDecos.includes(d.id));
     regionDecos.forEach((d, idx) => {
-      const posX = idx % 2 === 0 ? cabX + 24 + idx * 14 : cabX + cabW - 24 - idx * 14;
-      const posY = cabY - 4 + Math.sin(time * 2.5 + idx) * 2;
+      const posX = idx % 2 === 0 ? cabX + 26 + idx * 14 : cabX + cabW - 26 - idx * 14;
+      const posY = cabY - awningH + 8 + Math.sin(time * 2.5 + idx) * 2;
       ctx.save();
       ctx.translate(posX, posY);
       ctx.rotate((sway * (idx % 2 === 0 ? 1 : -1) * Math.PI) / 180);
-      ctx.shadowColor = 'rgba(0,0,0,0.45)';
-      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 5;
       ctx.fillText(d.icon, 0, 0);
       ctx.restore();
     });
@@ -587,34 +646,33 @@ export class ShelfRenderer {
     const toSlot = layout.compartments[hint.toShelf]?.slots[hint.toSlot];
     if (!fromSlot || !toSlot) return;
 
-    const cycle = (time * 0.72) % 1;
-    const ease = cycle < 0.75 ? 1 - Math.pow(1 - cycle / 0.75, 2.5) : 1;
+    const cycle = (time * 0.78) % 1;
+    const ease = cycle < 0.72 ? 1 - Math.pow(1 - cycle / 0.72, 2.5) : 1;
     const hx = fromSlot.cx + (toSlot.cx - fromSlot.cx) * ease;
     const hy = fromSlot.cy + (toSlot.cy - fromSlot.cy) * ease;
 
     ctx.save();
-    // Dashed glowing arc from source to destination
-    ctx.strokeStyle = 'rgba(255, 240, 140, 0.85)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = '#FF7A00';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([7, 6]);
     ctx.beginPath();
     ctx.moveTo(fromSlot.cx, fromSlot.cy);
-    ctx.quadraticCurveTo((fromSlot.cx + toSlot.cx) / 2, Math.min(fromSlot.cy, toSlot.cy) - 42, toSlot.cx, toSlot.cy);
+    ctx.quadraticCurveTo((fromSlot.cx + toSlot.cx) / 2, Math.min(fromSlot.cy, toSlot.cy) - 44, toSlot.cx, toSlot.cy);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Pulsing target ring
-    const ringR = 18 + Math.sin(time * 8) * 4;
-    ctx.strokeStyle = '#FFE77A';
-    ctx.lineWidth = 2.5;
+    const ringR = 19 + Math.sin(time * 9) * 4;
+    ctx.strokeStyle = '#FF5A36';
+    ctx.fillStyle = 'rgba(255, 224, 92, 0.32)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(toSlot.cx, toSlot.cy, ringR, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
 
-    // Hand emoji pointer with subtle shadow
-    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
     ctx.shadowBlur = 8;
-    ctx.font = '32px sans-serif';
+    ctx.font = '34px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('👆', hx + 8, hy + 18);
