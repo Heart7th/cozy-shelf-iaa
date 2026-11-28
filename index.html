@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>烟火小卖部 · 跨市场 IAA 暖光橱窗三消</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-region="cn">
+  <div class="desktop-backdrop"></div>
+
+  <!-- Main Mobile 9:16 Game Viewport -->
+  <div class="app-shell" id="appShell">
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="bg-vignette"></div>
+
+    <!-- Top Navigation & Resource HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <button class="icon-pill" id="btnInspector" title="IAA 商业化看板 & 市场切换">
+          <span class="region-flag" id="hudFlag">🇨🇳</span>
+          <span class="pill-mini">IAA</span>
+        </button>
+        <div class="level-badge" id="levelBadge">第 1 关</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="timer-pill" id="timerPill">
+          <span class="timer-icon" id="timerIcon">⏱</span>
+          <span class="timer-text" id="timerText">02:00</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+          <span class="progress-label" id="progressLabel">0/3</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="coin-pill" id="coinPill">
+          <span class="gold-coin-dot" aria-hidden="true">★</span>
+          <span class="coin-val" id="coinVal">120</span>
+        </div>
+        <button class="icon-btn" id="btnAudio" title="音乐与音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- Sub-HUD: Social Proof / Event Strip + VIP Orders + Combo Fever Gauge -->
+    <section class="sub-hud">
+      <div class="social-strip" id="socialStrip">
+        🔥 今日 98,420 人挑战 · 第 1 关通过率 86%
+      </div>
+      <div class="orders-combo-row">
+        <div class="vip-box">
+          <span class="vip-title" id="vipTitle">今日热单</span>
+          <div class="vip-slots" id="vipSlots"></div>
+        </div>
+        <div class="combo-box" id="comboBox">
+          <div class="combo-header">
+            <span class="combo-label" id="comboLabel">COMBO</span>
+            <span class="combo-count" id="comboCount">×0</span>
+          </div>
+          <div class="combo-bar">
+            <div class="combo-bar-fill" id="comboBarFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Shelf Canvas -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="tutorial-banner hidden" id="tutorialBanner"></div>
+    </main>
+
+    <!-- Bottom Boosters & Meta Bar -->
+    <footer class="bottom-dock">
+      <div class="booster-row">
+        <button class="booster-btn" data-booster="magnet" id="btnMagnet">
+          <span class="b-badge" id="badgeMagnet">2</span>
+          <span class="b-emoji">🧲</span>
+          <span class="b-name" id="nameMagnet">一键凑消</span>
+        </button>
+        <button class="booster-btn" data-booster="shuffle" id="btnShuffle">
+          <span class="b-badge" id="badgeShuffle">2</span>
+          <span class="b-emoji">🌀</span>
+          <span class="b-name" id="nameShuffle">旋风重排</span>
+        </button>
+        <button class="booster-btn" data-booster="freeze" id="btnFreeze">
+          <span class="b-badge" id="badgeFreeze">1</span>
+          <span class="b-emoji">❄️</span>
+          <span class="b-name" id="nameFreeze">冻结时间</span>
+        </button>
+        <button class="booster-btn" data-booster="undo" id="btnUndo">
+          <span class="b-badge" id="badgeUndo">2</span>
+          <span class="b-emoji">↩️</span>
+          <span class="b-name" id="nameUndo">撤回一步</span>
+        </button>
+      </div>
+
+      <div class="meta-row">
+        <button class="meta-pill" id="btnWheel">🎰 <span id="lblWheel">转盘</span><i class="red-dot" id="wheelDot"></i></button>
+        <button class="meta-pill" id="btnGallery">📖 <span id="lblGallery">图鉴</span></button>
+        <button class="meta-pill" id="btnShop">🏠 <span id="lblShop">装扮</span></button>
+        <div class="region-quick" id="regionQuick">
+          <button class="rq-btn active" data-reg="cn">🇨🇳</button>
+          <button class="rq-btn" data-reg="jp">🇯🇵</button>
+          <button class="rq-btn" data-reg="us">🇺🇸</button>
+        </div>
+      </div>
+
+      <!-- Realistic IAA Native Banner Slot -->
+      <div class="ad-banner-bar" id="adBannerBar">
+        <span class="ad-tag">AD</span>
+        <span class="ad-banner-copy" id="adBannerCopy">微信小游戏优选 · 超解压单手随时玩</span>
+        <button class="ad-noads-btn hidden" id="btnNoAdsQuick">No Ads $4.99</button>
+      </div>
+    </footer>
+
+    <!-- ==================== OVERLAYS & MODALS ==================== -->
+
+    <!-- 1. Title Splash Screen -->
+    <div class="overlay active" id="overlayStart">
+      <div class="start-card">
+        <div class="market-pill" id="startMarketTag">微信/抖音 IAA 畅玩版</div>
+        <h1 class="start-title" id="startTitle">烟火小卖部</h1>
+        <p class="start-sub" id="startSub">暖光橱窗 · 万物整理师</p>
+
+        <div class="start-showcase" id="startShowcase"></div>
+
+        <div class="region-switcher-big" id="startRegionSwitch">
+          <button class="reg-card active" data-reg="cn">
+            <span class="rc-flag">🇨🇳</span>
+            <span class="rc-name">中国版</span>
+            <span class="rc-sub">烟火小卖部</span>
+          </button>
+          <button class="reg-card" data-reg="jp">
+            <span class="rc-flag">🇯🇵</span>
+            <span class="rc-name">日本版</span>
+            <span class="rc-sub">こもれび雑貨</span>
+          </button>
+          <button class="reg-card" data-reg="us">
+            <span class="rc-flag">🇺🇸</span>
+            <span class="rc-name">欧美版</span>
+            <span class="rc-sub">Cozy Pantry</span>
+          </button>
+        </div>
+
+        <button class="btn-primary big-pulse" id="btnStartGame">开始营业</button>
+        <p class="start-foot">单手拖放/点击 · 凑齐三件消除 · 全链路 IAA 变现架构</p>
+      </div>
+    </div>
+
+    <!-- 2. Victory Modal (with 2x Rewarded Video Hook) -->
+    <div class="overlay" id="overlayWin">
+      <div class="modal-card win-card">
+        <div class="stars-row">⭐⭐⭐</div>
+        <h2 class="modal-title" id="winTitle">大吉大利 · 整理通关！</h2>
+        <p class="modal-sub" id="winSub">橱窗焕然一新，顾客好评如潮</p>
+        <div class="reward-box">
+          <div class="reward-big">🪙 <span id="winCoinsNum">+120</span></div>
+          <div class="reward-stats" id="winStatsText">最高连击 ×4 · 剩余时间 01:12</div>
+        </div>
+        <button class="btn-ad big-pulse" id="btnWinDouble">
+          <span class="tv-icon">📺</span>
+          <span id="winDoubleLabel">看视频领双倍</span>
+          <strong id="winDoubleCoins">+240</strong>
+        </button>
+        <button class="btn-secondary" id="btnWinNormal">直接领取</button>
+      </div>
+    </div>
+
+    <!-- 3. Failure / Revive Monetization Modal -->
+    <div class="overlay" id="overlayFail">
+      <div class="modal-card fail-card">
+        <div class="fail-emoji">⏳</div>
+        <h2 class="modal-title" id="failTitle">营业时间到啦！</h2>
+        <p class="modal-sub" id="failSub">别放弃！复活立即恢复状态并自动清空一组</p>
+        <button class="btn-ad big-pulse" id="btnFailReviveAd">
+          <span class="tv-icon">📺</span>
+          <span id="failReviveAdLabel">看视频免费复活 (+60秒 & 自动消一组)</span>
+        </button>
+        <button class="btn-gold" id="btnFailReviveCoin">
+          🪙 <span id="failReviveCoinLabel">消耗 100 金币复活</span>
+        </button>
+        <button class="btn-ghost" id="btnFailRetry">重新挑战本关</button>
+      </div>
+    </div>
+
+    <!-- 4. Daily Lucky Wheel Modal -->
+    <div class="overlay" id="overlayWheel">
+      <div class="modal-card wheel-card">
+        <button class="modal-close" data-close="overlayWheel">✕</button>
+        <h2 class="modal-title" id="wheelTitle">每日财运大转盘</h2>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="wheelCanvas" width="240" height="240"></canvas>
+        </div>
+        <div class="wheel-result" id="wheelResult">转动赢取金币与神级道具！</div>
+        <button class="btn-ad big-pulse" id="btnSpinWheel">免费转动一次</button>
+      </div>
+    </div>
+
+    <!-- 5. Cultural Collection Gallery Modal -->
+    <div class="overlay" id="overlayGallery">
+      <div class="modal-card gallery-card">
+        <button class="modal-close" data-close="overlayGallery">✕</button>
+        <h2 class="modal-title" id="galleryTitle">市井百宝图鉴</h2>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </div>
+
+    <!-- 6. Shop Decoration Meta Modal -->
+    <div class="overlay" id="overlayShop">
+      <div class="modal-card shop-card">
+        <button class="modal-close" data-close="overlayShop">✕</button>
+        <h2 class="modal-title" id="shopTitle">小卖部装扮</h2>
+        <div class="shop-list" id="shopList"></div>
+      </div>
+    </div>
+
+    <!-- 7. Simulated Commercial IAA Ad Player Modal -->
+    <div class="overlay" id="overlayAd">
+      <div class="ad-player-card">
+        <div class="ad-top-bar">
+          <span class="ad-pill" id="adTypeBadge">REWARDED VIDEO</span>
+          <span class="ad-countdown" id="adCountdown">3s</span>
+        </div>
+        <div class="ad-creative">
+          <div class="ad-sparkle">🎬</div>
+          <h3 id="adHeadline">商业化激励视频预览</h3>
+          <p id="adDesc">已对接统一 AdManager 适配层：发版至微信/抖音/App Store 时自动切换为真实广告 SDK。</p>
+          <div class="ad-placement-tag" id="adPlacementTag">placement: booster_magnet</div>
+        </div>
+        <div class="ad-progress-bar">
+          <div class="ad-progress-fill" id="adProgressFill"></div>
+        </div>
+        <div class="ad-actions">
+          <button class="btn-ghost small" id="btnAdSkip">放弃关闭</button>
+          <button class="btn-primary small" id="btnAdClaim" disabled>请等待倒计时…</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Producer IAA Telemetry & QA Drawer -->
+    <div class="overlay" id="overlayInspector">
+      <div class="modal-card inspector-card">
+        <button class="modal-close" data-close="overlayInspector">✕</button>
+        <h2 class="modal-title">📊 IAA 商业化与多区发版看板</h2>
+
+        <div class="insp-section">
+          <div class="insp-label">实时切换发行区域包装（美术 + 文案 + eCPM）</div>
+          <div class="insp-reg-row" id="inspRegRow">
+            <button class="insp-chip active" data-reg="cn">🇨🇳 中国版</button>
+            <button class="insp-chip" data-reg="jp">🇯🇵 日本版</button>
+            <button class="insp-chip" data-reg="us">🇺🇸 欧美版</button>
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-label">本次会话实时 IAA 变现模拟数据</div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiRev">¥0.004</div>
+              <div class="kpi-name">预估广告收益</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiRv">0</div>
+              <div class="kpi-name">激励视频次数</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiInt">0</div>
+              <div class="kpi-name">插屏展示次数</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiEcpm">¥38</div>
+              <div class="kpi-name">当前区激励 eCPM</div>
+            </div>
+          </div>
+          <div class="insp-adapter" id="inspAdapter">SDK: IAA Simulator (Ready for wx/tt/MAX)</div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-label">快速跳转关卡（体验锯齿难度曲线与卡点）</div>
+          <div class="level-jump-row" id="levelJumpRow">
+            <button class="lvl-chip" data-lvl="1">L1 新手</button>
+            <button class="lvl-chip" data-lvl="2">L2 锁柜</button>
+            <button class="lvl-chip" data-lvl="3">L3 盲盒</button>
+            <button class="lvl-chip hot" data-lvl="4">L4 付费卡点</button>
+            <button class="lvl-chip boss" data-lvl="5">L5 Boss</button>
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <button class="btn-secondary small" id="btnResetProgress">重置本地存档与测试金币 (+500🪙)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
