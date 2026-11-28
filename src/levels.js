@@ -59,10 +59,10 @@ export function getLevelConfig(levelNum) {
   if (levelNum === 2) {
     return {
       level: 2,
-      cols: 3,
-      rows: 2,
+      cols: 2,
+      rows: 3,
       typesCount: 5,
-      triplets: 7, // 21 items across 6 compartments (2 layers)
+      triplets: 7, // 21 items across 6 giant wide compartments (2 layers)
       timeSec: 135,
       lockedCount: 1,
       mysteryRatio: 0,
@@ -76,10 +76,10 @@ export function getLevelConfig(levelNum) {
   if (levelNum === 3) {
     return {
       level: 3,
-      cols: 3,
-      rows: 2,
+      cols: 2,
+      rows: 3,
       typesCount: 6,
-      triplets: 10, // 30 items
+      triplets: 10, // 30 items across 6 giant wide compartments
       timeSec: 145,
       lockedCount: 1,
       mysteryRatio: 0.14,
@@ -93,13 +93,13 @@ export function getLevelConfig(levelNum) {
   if (levelNum === 4) {
     return {
       level: 4,
-      cols: 3,
-      rows: 3,
-      typesCount: 9,
-      triplets: 17, // 51 items across 9 compartments (3 layers deep!)
+      cols: 2,
+      rows: 4,
+      typesCount: 8,
+      triplets: 16, // 48 items across 8 giant wide compartments (3 layers deep!)
       timeSec: 130, // Classic IAA high-converting tension!
       lockedCount: 2,
-      mysteryRatio: 0.18,
+      mysteryRatio: 0.16,
       vipOrdersCount: 3,
       baseReward: 180,
       tag: 'hard',
@@ -110,13 +110,13 @@ export function getLevelConfig(levelNum) {
   if (levelNum === 5) {
     return {
       level: 5,
-      cols: 3,
-      rows: 3,
+      cols: 2,
+      rows: 4,
       typesCount: 10,
-      triplets: 20, // 60 items
+      triplets: 19, // 57 items across 8 giant wide compartments
       timeSec: 150,
       lockedCount: 2,
-      mysteryRatio: 0.2,
+      mysteryRatio: 0.18,
       vipOrdersCount: 3,
       baseReward: 250,
       tag: 'boss',
@@ -125,14 +125,14 @@ export function getLevelConfig(levelNum) {
     };
   }
 
-  // Sawtooth endless generator for Level 6+
+  // Sawtooth endless generator for Level 6+ (Always 2 wide columns so 3D items stay MASSIVE & juicy!)
   const cyclePos = (levelNum - 1) % 5; // 0: breath, 1: normal, 2: twist, 3: hard spike, 4: boss
   const tier = Math.floor((levelNum - 1) / 5);
   const isHard = cyclePos === 3;
   const isBoss = cyclePos === 4;
 
-  const cols = 3;
-  const rows = cyclePos === 0 ? 2 : 3;
+  const cols = 2;
+  const rows = cyclePos === 0 ? 3 : 4;
   const typesCount = Math.min(12, 6 + cyclePos + Math.min(3, tier));
   const baseTriplets = rows === 2 ? 10 + Math.min(3, tier) : 14 + cyclePos * 2 + Math.min(5, tier * 2);
   const triplets = Math.min(26, baseTriplets);

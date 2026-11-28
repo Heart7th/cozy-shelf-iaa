@@ -1,11 +1,11 @@
 /**
- * Zero-dependency Procedural Web Audio Engine
- * Warm cozy tactile soundscape:
- *  - Wood/ceramic pickup & drop foley
- *  - Ascending pentatonic crystal chimes on combo streaks (C5 -> E6)
- *  - Triple-match pop + chord sparkle + coin cascade
- *  - Lock shatter, mystery flip, freeze crystal, shuffle whoosh
- *  - Gentle cozy kalimba/marimba lo-fi background loop (with Fever uplift!)
+ * Hybrid Studio Audio Engine (Suno v6 Regional MP3 BGM + Zero-Latency Web Audio SFX)
+ *
+ * - Plays bespoke regional Suno v6 BGM loops (`assets/audio/bgm_{cn,jp,us}.mp3`)
+ *   with smooth volume fade, regional hot-switching, and subtle Fever tempo uplift (1.06x)
+ * - Gracefully falls back to synthesized cozy melody if MP3 files are absent or blocked
+ * - Crisp Web Audio tactile SFX: wooden taps, ascending pentatonic chimes, coin cascade,
+ *   lock shatter, freeze crystals, shuffle whoosh, victory fanfare
  */
 
 const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
@@ -19,28 +19,42 @@ export class SoundEngine {
     this.bgmStep = 0;
     this.feverActive = false;
     this.regionId = 'cn';
+
+    // Real Suno MP3 BGM player pool
+    this.bgmTracks = {};
+    this.activeTrack = null;
+    this.usingMp3Bgm = false;
+    this._mp3Failed = {};
   }
 
   unlock() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      this.ctx = new AudioCtx();
+      if (AudioCtx) this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    if (this.bgmEnabled && !this.bgmTimer) {
+    if (this.bgmEnabled) {
       this.startBgm();
     }
   }
 
   setRegion(regionId) {
+    if (this.regionId === regionId) return;
     this.regionId = regionId;
+    if (this.bgmEnabled && this.activeTrack) {
+      this._playRegionMp3(regionId);
+    }
   }
 
   setFever(active) {
     this.feverActive = active;
+    if (this.activeTrack) {
+      try {
+        this.activeTrack.playbackRate = active ? 1.07 : 1.0;
+      } catch (_) {}
+    }
   }
 
   toggleSfx() {
@@ -59,6 +73,110 @@ export class SoundEngine {
     return this.bgmEnabled;
   }
 
+  _playRegionMp3(regionId) {
+    if (!this.bgmEnabled || this._mp3Failed[regionId]) {
+      this._startSynthBgm();
+      return;
+    }
+    const src = `assets/audio/bgm_${regionId}.mp3`;
+    if (this.activeTrack && this.activeTrack._regionId === regionId && !this.activeTrack.paused) {
+      return;
+    }
+
+    // Stop previous track smoothly
+    if (this.activeTrack) {
+      this.activeTrack.pause();
+      this.activeTrack = null;
+    }
+
+    let audioEl = this.bgmTracks[regionId];
+    if (!audioEl) {
+      audioEl = new Audio(src);
+      audioEl.loop = true;
+      audioEl.volume = 0.36;
+      audioEl.preload = 'auto';
+      audioEl._regionId = regionId;
+      audioEl.addEventListener('error', () => {
+        this._mp3Failed[regionId] = true;
+        if (this.regionId === regionId && this.bgmEnabled) {
+          this.usingMp3Bgm = false;
+          this._startSynthBgm();
+        }
+      });
+      this.bgmTracks[regionId] = audioEl;
+    }
+
+    audioEl.playbackRate = this.feverActive ? 1.07 : 1.0;
+    const p = audioEl.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        this.activeTrack = audioEl;
+        this.usingMp3Bgm = true;
+        this._stopSynthBgm();
+      }).catch(() => {
+        // Browser autoplay policy or missing file -> fallback cleanly
+        if (!this.usingMp3Bgm) this._startSynthBgm();
+      });
+    }
+  }
+
+  startBgm() {
+    if (!this.bgmEnabled) return;
+    this._playRegionMp3(this.regionId);
+  }
+
+  stopBgm() {
+    if (this.activeTrack) {
+      this.activeTrack.pause();
+      this.activeTrack = null;
+    }
+    this._stopSynthBgm();
+  }
+
+  _startSynthBgm() {
+    if (this.bgmTimer || !this.bgmEnabled || this.usingMp3Bgm) return;
+    const melodies = {
+      cn: [523.25, 659.25, 783.99, 659.25, 587.33, 440.0, 523.25, 0, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 0],
+      jp: [440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0, 0, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 440.0, 0],
+      us: [392.0, 493.88, 587.33, 739.99, 659.25, 587.33, 493.88, 0, 523.25, 659.25, 783.99, 659.25, 523.25, 493.88, 392.0, 0],
+    };
+    const tick = () => {
+      if (!this.bgmEnabled || this.usingMp3Bgm) {
+        this.bgmTimer = null;
+        return;
+      }
+      if (this.ctx && this.ctx.state === 'running') {
+        const seq = melodies[this.regionId] || melodies.cn;
+        const note = seq[this.bgmStep % seq.length];
+        if (note > 0) {
+          const t = this._now();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const freq = this.feverActive ? note * 1.122 : note * 0.5;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(this.feverActive ? 0.03 : 0.02, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        }
+        this.bgmStep++;
+      }
+      this.bgmTimer = setTimeout(tick, this.feverActive ? 340 : 480);
+    };
+    this.bgmTimer = setTimeout(tick, 600);
+  }
+
+  _stopSynthBgm() {
+    if (this.bgmTimer) {
+      clearTimeout(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+
   _now() {
     return this.ctx ? this.ctx.currentTime : 0;
   }
@@ -70,9 +188,7 @@ export class SoundEngine {
     const gain = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
-    if (endFreq) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
-    }
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.linearRampToValueAtTime(vol, t + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -84,14 +200,12 @@ export class SoundEngine {
 
   playPick() {
     this.unlock();
-    // Soft crisp wooden tap upward
     this._tone(340, 0.07, 'triangle', 0.14, 0, 560);
     this._tone(920, 0.04, 'sine', 0.06, 0.01, 1180);
   }
 
   playDrop() {
     this.unlock();
-    // Grounded cozy wooden shelf knock
     this._tone(260, 0.08, 'triangle', 0.18, 0, 145);
     this._tone(510, 0.045, 'sine', 0.06, 0.005, 380);
   }
@@ -105,13 +219,11 @@ export class SoundEngine {
     this.unlock();
     const idx = Math.min(PENTATONIC_HZ.length - 1, Math.max(0, combo - 1));
     const root = PENTATONIC_HZ[idx];
-    // Juicy pop + warm marimba triad sparkle
     this._tone(root * 0.5, 0.14, 'triangle', 0.16, 0, root);
     this._tone(root, 0.28, 'sine', 0.16, 0.04);
     this._tone(root * 1.25, 0.28, 'sine', 0.13, 0.085);
     this._tone(root * 1.5, 0.36, 'triangle', 0.12, 0.13);
     if (combo >= 4) {
-      // Fever harmonic shimmer!
       this._tone(root * 2.0, 0.42, 'sine', 0.1, 0.17);
       this._tone(root * 2.5, 0.44, 'sine', 0.07, 0.22);
     }
@@ -184,49 +296,5 @@ export class SoundEngine {
 
   playWheelTick() {
     this._tone(740, 0.035, 'triangle', 0.1, 0, 520);
-  }
-
-  startBgm() {
-    if (this.bgmTimer || !this.bgmEnabled) return;
-    // Gentle regional pentatonic/cozy progression (very quiet, non-fatiguing!)
-    const melodies = {
-      cn: [523.25, 659.25, 783.99, 659.25, 587.33, 440.0, 523.25, 0, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 0],
-      jp: [440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0, 0, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 440.0, 0],
-      us: [392.0, 493.88, 587.33, 739.99, 659.25, 587.33, 493.88, 0, 523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 392.0, 0],
-    };
-
-    const tick = () => {
-      if (!this.bgmEnabled) return;
-      if (this.ctx && this.ctx.state === 'running') {
-        const seq = melodies[this.regionId] || melodies.cn;
-        const note = seq[this.bgmStep % seq.length];
-        if (note > 0) {
-          const t = this._now();
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          const freq = this.feverActive ? note * 1.122 : note * 0.5;
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(this.feverActive ? 0.032 : 0.022, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.45);
-        }
-        this.bgmStep++;
-      }
-      const tempoMs = this.feverActive ? 340 : 480;
-      this.bgmTimer = setTimeout(tick, tempoMs);
-    };
-    this.bgmTimer = setTimeout(tick, 600);
-  }
-
-  stopBgm() {
-    if (this.bgmTimer) {
-      clearTimeout(this.bgmTimer);
-      this.bgmTimer = null;
-    }
   }
 }

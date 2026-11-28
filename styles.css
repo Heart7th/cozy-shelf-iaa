@@ -626,11 +626,11 @@ button:active {
 .bottom-dock {
   position: relative;
   z-index: 6;
-  padding: 6px 10px 8px;
+  padding: 16px 10px 7px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  background: linear-gradient(180deg, rgba(255, 250, 240, 0) 0%, rgba(255, 246, 232, 0.92) 34%);
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0) 0%, rgba(255, 246, 232, 0.94) 30%);
 }
 
 .booster-row {
@@ -645,18 +645,18 @@ button:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 7px 4px 6px;
-  border-radius: 17px;
-  border: 2px solid #ffffff;
+  justify-content: flex-end;
+  padding: 26px 4px 6px;
+  min-height: 62px;
+  border-radius: 18px;
+  border: 2.5px solid #ffffff;
   color: #ffffff;
   cursor: pointer;
-  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.32);
+  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.36);
   transition: transform 0.12s ease;
 }
 
-/* Specular top shine strip (Candy Crush / Royal Match signature gloss!) */
+/* Specular top shine strip */
 .booster-btn::before {
   content: "";
   position: absolute;
@@ -665,62 +665,83 @@ button:active {
   right: 7px;
   height: 36%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.04));
   pointer-events: none;
 }
 
 .booster-btn.b-pink {
-  background: linear-gradient(180deg, #ff7096 0%, #eb3468 100%);
-  box-shadow: 0 4px 0 #a81843, 0 6px 14px rgba(215, 40, 90, 0.28);
+  background: linear-gradient(180deg, #ff7096 0%, #eb2c64 100%);
+  box-shadow: 0 5px 0 #a3143e, 0 8px 18px rgba(225, 36, 92, 0.36);
+}
+
+.booster-btn.hero-booster {
+  animation: boosterGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes boosterGlow {
+  0%, 100% { box-shadow: 0 5px 0 #a3143e, 0 8px 18px rgba(225, 36, 92, 0.36); }
+  50% { box-shadow: 0 5px 0 #a3143e, 0 0 20px rgba(255, 210, 68, 0.95); }
 }
 
 .booster-btn.b-blue {
-  background: linear-gradient(180deg, #5cb8ff 0%, #2482f2 100%);
-  box-shadow: 0 4px 0 #1454a8, 0 6px 14px rgba(36, 130, 242, 0.28);
+  background: linear-gradient(180deg, #5cb8ff 0%, #1d7cf2 100%);
+  box-shadow: 0 5px 0 #114ea3, 0 8px 16px rgba(32, 124, 242, 0.32);
 }
 
 .booster-btn.b-cyan {
-  background: linear-gradient(180deg, #4ae3df 0%, #14b4c4 100%);
-  box-shadow: 0 4px 0 #0b7887, 0 6px 14px rgba(20, 180, 196, 0.28);
+  background: linear-gradient(180deg, #4ae6e0 0%, #10aec2 100%);
+  box-shadow: 0 5px 0 #097282, 0 8px 16px rgba(16, 174, 194, 0.32);
 }
 
 .booster-btn.b-amber {
-  background: linear-gradient(180deg, #ffc845 0%, #f28c18 100%);
-  box-shadow: 0 4px 0 #b05a08, 0 6px 14px rgba(240, 140, 24, 0.28);
+  background: linear-gradient(180deg, #ffce47 0%, #f28a12 100%);
+  box-shadow: 0 5px 0 #ad5606, 0 8px 16px rgba(242, 138, 18, 0.32);
 }
 
-.booster-btn .b-svg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+/* BIG POP-OUT 3D BOOSTER ICON bursting above button rim! */
+.booster-btn .b-img-3d {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 6px rgba(45, 16, 6, 0.38));
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.booster-btn:hover .b-img-3d {
+  transform: translateX(-50%) scale(1.1) translateY(-3px);
 }
 
 .booster-btn .b-name {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 900;
   white-space: nowrap;
+  position: relative;
+  z-index: 2;
 }
 
 .booster-btn .b-badge {
   position: absolute;
-  top: -8px;
-  right: -5px;
-  min-width: 24px;
-  height: 21px;
+  top: -11px;
+  right: -6px;
+  min-width: 26px;
+  height: 23px;
   padding: 0 6px;
   border-radius: 999px;
   background: linear-gradient(180deg, #4be374, #1fb84b);
-  border: 2px solid #ffffff;
+  border: 2.2px solid #ffffff;
   color: #ffffff;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 900;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
-  z-index: 2;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+  z-index: 4;
 }
 
 .booster-btn .b-badge.is-ad {

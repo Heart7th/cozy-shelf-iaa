@@ -68,37 +68,39 @@ export class ShelfRenderer {
   }
 
   computeLayout(cols, rows) {
-    const padX = Math.max(11, this.width * 0.032);
+    const padX = Math.max(8, this.width * 0.022);
     const cabW = this.width - padX * 2;
-    const awningH = 18;
-    const availH = this.height - awningH - 14;
+    const awningH = 16;
+    const availH = this.height - awningH - 10;
 
-    const gapX = cols === 2 ? 12 : 8;
-    const gapY = rows === 2 ? 14 : 10;
-    const framePad = 11;
+    const gapX = cols === 2 ? 10 : 8;
+    const gapY = rows <= 2 ? 14 : rows === 3 ? 11 : 8;
+    const framePad = 9;
 
     const innerW = cabW - framePad * 2;
     const compW = (innerW - gapX * (cols - 1)) / cols;
-    const idealCompH = Math.min(compW * 0.96, (availH - framePad * 2 - gapY * (rows - 1)) / rows);
-    const compH = Math.max(84, Math.min(134, idealCompH));
+    const maxCompH = (availH - framePad * 2 - gapY * (rows - 1)) / rows;
+    // Fill vertical stage generously so 2-column showcase compartments & 3D toys look HUGE and chunky!
+    const idealCompH = Math.min(compW * 0.74, maxCompH);
+    const compH = Math.max(84, Math.min(144, idealCompH));
 
     const cabH = framePad * 2 + rows * compH + (rows - 1) * gapY;
     const cabX = padX;
-    const cabY = Math.max(awningH + 4, (this.height - cabH + awningH * 0.4) * 0.5);
+    const cabY = Math.max(awningH + 3, (this.height - cabH + awningH * 0.35) * 0.5);
 
     const compartments = [];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const x = cabX + framePad + c * (compW + gapX);
         const y = cabY + framePad + r * (compH + gapY);
-        const slotW = (compW - 6) / 3;
+        const slotW = (compW - 4) / 3;
         const slots = [0, 1, 2].map((s) => ({
           slotIndex: s,
-          cx: x + 3 + slotW * (s + 0.5),
-          cy: y + compH * 0.58,
-          backCy: y + compH * 0.40,
+          cx: x + 2 + slotW * (s + 0.5),
+          cy: y + compH * 0.57,
+          backCy: y + compH * 0.38,
           w: slotW,
-          h: compH * 0.8,
+          h: compH * 0.84,
         }));
         compartments.push({
           index: r * cols + c,
@@ -111,7 +113,8 @@ export class ShelfRenderer {
       }
     }
 
-    const itemSize = Math.min(compW / 2.6, compH * 0.75);
+    // Maximized chunky 3D item scale (~64-72px on 2-col wide shelves -> 2.7x visual area vs 3-col!)
+    const itemSize = Math.min(compW / 2.78, compH * 0.82);
     this.layout = { cabX, cabY, cabW, cabH, awningH, framePad, compartments, itemSize };
     return this.layout;
   }
